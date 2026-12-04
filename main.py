@@ -1,8 +1,8 @@
 from drafter import *
 from dataclasses import dataclass
+from bakery import assert_equal
 
 #design elements
-#prior knowledge from using css to design a website was used (advanced concepts?)
 set_website_style("sakura")
 add_website_css("*", """font-family: Georgia, serif;""")
 add_website_css("html, body", "background-color: #eef5e9; min-height: 100%;")
@@ -27,13 +27,7 @@ add_website_css("p", """
     color: #2d5a27;
     font-family: Georgia, serif;
     font-size: 30px;""")
-add_website_css("#drafter-body--", """
-    width: 100%; 
-    max-width: none; 
-    margin: 0; 
-    padding: 20px; 
-    box-sizing: border-box; 
-    text-align: center;""")
+add_website_css("#drafter-body--", "width: 100%; max-width: none; margin: 0; padding: 20px; box-sizing: border-box; text-align: center;")
 add_website_css("img", """
     display: block;
     margin-left: auto;
@@ -175,6 +169,7 @@ MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "O
 #routes
 @route
 def index(state: State) -> Page:
+    """Display the home page and provide navigation to the main sections."""
     return Page(state, [
         Header("Native Plant Finder", 1),
         LineBreak(),
@@ -189,6 +184,7 @@ def index(state: State) -> Page:
 
 @route
 def about_page(state: State) -> Page:
+    """Display an explanation of native plants and the project's data sources."""
     return Page(state, [
         Header("What are native plants?", 1),
         LineBreak(),
@@ -207,6 +203,7 @@ def about_page(state: State) -> Page:
 
 @route
 def start_over(state: State) -> Page:
+    """Reset the user's garden preferences and saved plants, then return home."""
     state.location = ""
     state.gardening_level = "beginner"
     state.space_sqft = 0
@@ -216,11 +213,13 @@ def start_over(state: State) -> Page:
 
 @route
 def set_location(state: State, location: str) -> Page:
+    """Save the selected ecoregion and go to the gardening preferences page."""
     state.location = location
     return preferences_page(state)
 
 @route
 def location_page(state: State) -> Page:
+    """Display the ecoregion map and let the user choose a region with a select box."""
     return Page(state, [
         Header("Where is your garden?", 1),
         LineBreak(),
@@ -234,6 +233,7 @@ def location_page(state: State) -> Page:
 
 @route
 def preferences_page(state: State) -> Page:
+    """Display the gardening experience levels the user can choose from."""
     return Page(state, [
         Header("What is your gardening level?", 1),
         LineBreak(),
@@ -252,26 +252,31 @@ def preferences_page(state: State) -> Page:
 
 @route
 def pick_beginner(state: State) -> Page:
+    """Set the gardening level to beginner and advance to the space page."""
     state.gardening_level = "beginner"
     return space_page(state)
 
 @route
 def pick_intermediate(state: State) -> Page:
+    """Set the gardening level to intermediate and advance to the space page."""
     state.gardening_level = "intermediate"
     return space_page(state)
 
 @route
 def pick_advanced(state: State) -> Page:
+    """Set the gardening level to advanced and advance to the space page."""
     state.gardening_level = "advanced"
     return space_page(state)
 
 @route
 def pick_expert(state: State) -> Page:
+    """Set the gardening level to expert and advance to the space page."""
     state.gardening_level = "expert"
     return space_page(state)
 
 @route
 def set_space(state: State, space: str) -> Page:
+    """Make sure the garden area is valid then filter native plants by region, space, and skill level, and display the results."""
     if not space.isdigit():
         return Page(state, [
             Paragraph("Please enter a whole number, like 50."),
@@ -300,6 +305,7 @@ def set_space(state: State, space: str) -> Page:
 
 @route
 def space_page(state: State) -> Page:
+    """Display the garden area input and an image to help estimate available space."""
     return Page(state, [
         Header("How much garden space do you have?", 1),
         LineBreak(),
@@ -313,9 +319,10 @@ def space_page(state: State) -> Page:
 
 @route
 def results_page(state: State) -> Page:
+    """Display matching plants and let the user save a plant to the garden plan."""
     content = [Header("Plants for you -- Name | Sun | Mature Size | Bloom Months:", 1), LineBreak(), LineBreak()]
     if len(state.recommended_plants) == 0:
-        content.append(Parapgraph("No matches. Try a larger space or a different region."))
+        content.append(Paragraph("No matches. Try a larger space or a different region."))
     else:
         for plant in state.recommended_plants:
             #content.append(plant.name + " | " + plant.sun + " | " + str(plant.mature_size_sqft) + " sq ft" + " | ")
@@ -344,6 +351,7 @@ def results_page(state: State) -> Page:
 
 @route
 def save_plant(state: State, plant_name: str) -> Page:
+    """Add the selected recommended plant to the saved list if it is not already there."""
     for plant in state.recommended_plants:
         if plant.name == plant_name:
             already_saved = False
@@ -356,6 +364,7 @@ def save_plant(state: State, plant_name: str) -> Page:
 
 @route
 def plan_page(state: State) -> Page:
+    """Display saved plants, total space, and the months covered by their blooms."""
     content = [Header("My Garden Plan:", 1), LineBreak(), Header("We check March through November, when most pollinators are active.", 2), LineBreak(), LineBreak()]
     if len(state.saved_plants) == 0:
         content.append(Header("You haven't saved any plants yet.", 2))
@@ -400,6 +409,7 @@ def plan_page(state: State) -> Page:
 
 @route
 def remove_plant(state: State, plant_name: str) -> Page:
+    """Remove the selected plant from the saved garden plan and refresh the plan page."""
     kept = []
     for plant in state.saved_plants:
         if plant.name != plant_name:
@@ -417,5 +427,185 @@ set_site_information(
 )
 hide_debug_information()
 set_website_framed(False)
+
+#unit tests, tested using functions to make sure that all of the routes are tested
+
+def test_index_route():
+    """Test that the home route does not change the state."""
+    state = State("", "beginner", 0, [], [])
+    index(state)
+    assert_equal(state, State("", "beginner", 0, [], []))
+
+def test_about_page_route():
+    """Test that the information route does not change the state."""
+    state = State("", "beginner", 0, [], [])
+    about_page(state)
+    assert_equal(state, State("", "beginner", 0, [], []))
+
+def test_start_over_route():
+    """Test that starting over resets all garden choices."""
+    plant = Plant("Test Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    state = State("63", "advanced", 20, [plant], [plant])
+    start_over(state)
+    assert_equal(state.location, "")
+    assert_equal(state.gardening_level, "beginner")
+    assert_equal(state.space_sqft, 0)
+    assert_equal(state.recommended_plants, [])
+    assert_equal(state.saved_plants, [])
+
+def test_set_location_route():
+    """Test that choosing a location updates the state."""
+    state = State("", "beginner", 0, [], [])
+    set_location(state, "63")
+    assert_equal(state.location, "63")
+
+def test_location_page_route():
+    """Test that the location page does not change the state."""
+    state = State("", "beginner", 0, [], [])
+    location_page(state)
+    assert_equal(state.location, "")
+
+def test_preferences_page_route():
+    """Test that the preferences page does not change the state."""
+    state = State("63", "beginner", 0, [], [])
+    preferences_page(state)
+    assert_equal(state.gardening_level, "beginner")
+
+def test_pick_beginner_route():
+    """Test that selecting beginner updates the gardening level."""
+    state = State("63", "expert", 0, [], [])
+    pick_beginner(state)
+    assert_equal(state.gardening_level, "beginner")
+
+def test_pick_intermediate_route():
+    """Test that selecting intermediate updates the gardening level."""
+    state = State("63", "beginner", 0, [], [])
+    pick_intermediate(state)
+    assert_equal(state.gardening_level, "intermediate")
+
+def test_pick_advanced_route():
+    """Test that selecting advanced updates the gardening level."""
+    state = State("63", "beginner", 0, [], [])
+    pick_advanced(state)
+    assert_equal(state.gardening_level, "advanced")
+
+def test_pick_expert_route():
+    """Test that selecting expert updates the gardening level."""
+    state = State("63", "beginner", 0, [], [])
+    pick_expert(state)
+    assert_equal(state.gardening_level, "expert")
+
+def test_set_space_route_filters_plants():
+    """Test that plant recommendations match the user's preferences."""
+    state = State("63", "beginner", 0, [], [])
+    set_space(state, "8")
+    recommended_names = [plant.name for plant in state.recommended_plants]
+    assert_equal("Switchgrass" in recommended_names, True)
+    assert_equal("Highbush Blueberry" in recommended_names, False)
+    assert_equal(all(plant.mature_size_sqft <= 8 for plant in state.recommended_plants), True)
+    assert_equal(all(plant.difficulty == "beginner" for plant in state.recommended_plants), True)
+
+def test_set_space_rejects_non_number():
+    """Test that non-numeric garden areas are rejected."""
+    state = State("63", "beginner", 0, [], [])
+    set_space(state, "abc")
+    assert_equal(state.space_sqft, 0)
+    assert_equal(state.recommended_plants, [])
+
+def test_set_space_rejects_zero():
+    """Test that a garden area of zero is rejected."""
+    state = State("63", "beginner", 0, [], [])
+    set_space(state, "0")
+    assert_equal(state.space_sqft, 0)
+    assert_equal(state.recommended_plants, [])
+
+def test_space_page_route():
+    """Test that the space page does not change the state."""
+    state = State("63", "beginner", 0, [], [])
+    space_page(state)
+    assert_equal(state.space_sqft, 0)
+
+def test_results_page_route():
+    """Test that the results page works when there are no matches."""
+    state = State("63", "beginner", 10, [], [])
+    results_page(state)
+    assert_equal(state.recommended_plants, [])
+
+def test_results_page_with_recommendations():
+    """Test that the results page works when plants are recommended."""
+    plant = Plant("Test Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    state = State("63", "beginner", 10, [plant], [])
+    results_page(state)
+    assert_equal(state.recommended_plants, [plant])
+
+def test_save_plant_route():
+    """Test that saving a recommended plant adds it to the saved list."""
+    plant = Plant("Test Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    state = State("63", "beginner", 10, [plant], [])
+    save_plant(state, "Test Plant")
+    assert_equal(state.saved_plants, [plant])
+
+def test_save_plant_does_not_add_duplicates():
+    """Test that saving the same plant twice only saves it once."""
+    plant = Plant("Test Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    state = State("63", "beginner", 10, [plant], [])
+    save_plant(state, "Test Plant")
+    save_plant(state, "Test Plant")
+    assert_equal(len(state.saved_plants), 1)
+
+def test_save_plant_ignores_unknown_name():
+    """Test that a plant not in the recommendations cannot be saved."""
+    plant = Plant("Test Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    state = State("63", "beginner", 10, [plant], [])
+    save_plant(state, "Different Plant")
+    assert_equal(state.saved_plants, [])
+
+def test_plan_page_route():
+    """Test that the garden plan works with no saved plants."""
+    state = State("63", "beginner", 10, [], [])
+    plan_page(state)
+    assert_equal(state.saved_plants, [])
+
+def test_plan_page_with_saved_plants():
+    """Test that the garden plan works with saved plants."""
+    plant = Plant("Test Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    state = State("63", "beginner", 10, [], [plant])
+    plan_page(state)
+    assert_equal(state.saved_plants, [plant])
+
+def test_remove_plant_route():
+    """Test that removing a plant keeps the other saved plants."""
+    first = Plant("First Plant", [63], "Full sun", 2, "beginner", [6, 7])
+    second = Plant("Second Plant", [63], "Partial shade", 3, "beginner", [7, 8])
+    state = State("63", "beginner", 10, [], [first, second])
+    remove_plant(state, "First Plant")
+    assert_equal(state.saved_plants, [second])
+
+def run_tests():
+    """Run all unit tests for the project."""
+    test_index_route()
+    test_about_page_route()
+    test_start_over_route()
+    test_set_location_route()
+    test_location_page_route()
+    test_preferences_page_route()
+    test_pick_beginner_route()
+    test_pick_intermediate_route()
+    test_pick_advanced_route()
+    test_pick_expert_route()
+    test_set_space_route_filters_plants()
+    test_set_space_rejects_non_number()
+    test_set_space_rejects_zero()
+    test_space_page_route()
+    test_results_page_route()
+    test_results_page_with_recommendations()
+    test_save_plant_route()
+    test_save_plant_does_not_add_duplicates()
+    test_save_plant_ignores_unknown_name()
+    test_plan_page_route()
+    test_plan_page_with_saved_plants()
+    test_remove_plant_route()
+
+run_tests()
 
 start_server(State("", "beginner", 0, [], []), framed=False)
