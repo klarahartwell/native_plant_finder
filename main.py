@@ -2,6 +2,7 @@ from drafter import *
 from dataclasses import dataclass
 
 #design elements
+#prior knowledge from using css to design a website was used (advanced concepts?)
 set_website_style("sakura")
 add_website_css("*", """font-family: Georgia, serif;""")
 add_website_css("html, body", "background-color: #eef5e9; min-height: 100%;")
