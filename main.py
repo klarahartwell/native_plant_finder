@@ -1,6 +1,68 @@
 from drafter import *
 from dataclasses import dataclass
 
+#design elements
+set_website_style("sakura")
+add_website_css("*", """font-family: Georgia, serif;""")
+add_website_css("html, body", "background-color: #eef5e9; min-height: 100%;")
+add_website_css("#drafter-body--", "background-color: #eef5e9; min-height: 100vh;")
+add_website_css("#drafter-body--", "font-family: Georgia, serif; background-color: #eef5e9;")
+change_color(Header("Native Plant Finder"), "darkgreen")
+add_website_css(".plant-card", """
+    border: 2px solid #2d5a27;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 8px 0;
+    background-color: white;""")
+add_website_css("h1", """
+    color: #2d5a27;
+    font-family: Georgia, serif;
+    font-size: 40px;""")
+add_website_css("h2", """
+    color: #2d5a27;
+    font-family: Georgia, serif;
+    font-size: 28px;""")
+add_website_css("p", """
+    color: #2d5a27;
+    font-family: Georgia, serif;
+    font-size: 30px;""")
+add_website_css("#drafter-body--", """
+    width: 100%; 
+    max-width: none; 
+    margin: 0; 
+    padding: 20px; 
+    box-sizing: border-box; 
+    text-align: center;""")
+add_website_css("img", """
+    display: block;
+    margin-left: auto;
+    margin-right: auto;""")
+add_website_css("button", """
+    margin: 5px;""")
+add_website_css("button", """
+    font-size: 20px;
+    padding: 14px 24px;
+    margin: 8px;
+    border-radius: 8px;""")
+add_website_css("button", """
+    background-color: #367c80;
+    color: white;
+    font-size: 20px;
+    padding: 14px 24px;
+    margin: 8px;
+    border-radius: 8px;""")
+add_website_css("select", """
+    font-size: 20px;
+    padding: 12px;
+    width: 250px;
+    height: 50px;""")
+add_website_css("input", """
+    font-size: 20px;
+    padding: 12px;
+    width: 250px;
+    height: 45px;""")
+set_website_framed(False)
+
 #dataclasses
 @dataclass
 class Plant:
@@ -115,20 +177,23 @@ def index(state: State) -> Page:
     return Page(state, [
         Header("Native Plant Finder", 1),
         LineBreak(),
-        "Find native plants for your garden in DE, NJ, and PA.",
+        Paragraph("Find native plants for your garden in DE, NJ, and PA."),
         LineBreak(),
         Button("Get started", location_page),
         Button("What are native plants?", about_page),
+        LineBreak(),
+        LineBreak(),
+        Image("native_plants.jpg", 600, 800)
     ])
 
 @route
 def about_page(state: State) -> Page:
     return Page(state, [
-        "What are native plants?",
+        Header("What are native plants?", 1),
         LineBreak(),
-        "Native plants are plants that grew in this region before European settlement. "
-        "Local insects and birds evolved alongside them, so they support more "
-        "wildlife and usually need less watering than non-native plants.",
+        Paragraph("Native plants are plants that grew in this region before European settlement. "),
+        Paragraph("Local insects and birds evolved alongside them, so they support more "),
+        Paragraph("wildlife and usually need less watering than non-native plants."),
         LineBreak(), LineBreak(),
         "Plant data/Sources: ",
         LineBreak(),
@@ -156,9 +221,9 @@ def set_location(state: State, location: str) -> Page:
 @route
 def location_page(state: State) -> Page:
     return Page(state, [
-        "Where is your garden?",
+        Header("Where is your garden?", 1),
         LineBreak(),
-        "Find your area on the map, then pick its region number below.",
+        Paragraph("Find your area on the map, then pick its region number below."),
         LineBreak(),
         Image("ecoregions.png", width=450),
         LineBreak(),
@@ -169,18 +234,18 @@ def location_page(state: State) -> Page:
 @route
 def preferences_page(state: State) -> Page:
     return Page(state, [
-        "What is your gardening level?",
+        Header("What is your gardening level?", 1),
         LineBreak(),
-        "Beginner: I'm new to gardening and want easy plants.",
+        Header("Beginner: I'm new to gardening and want easy plants.", 2),
         Button("Beginner", pick_beginner),
         LineBreak(),
-        "Intermediate: I've grown some plants and can handle a bit more care.",
+        Header("Intermediate: I've grown some plants and can handle a bit more care.", 2),
         Button("Intermediate", pick_intermediate),
         LineBreak(),
-        "Advanced: I'm comfortable with soil, pruning, and seasonal care.",
+        Header("Advanced: I'm comfortable with soil, pruning, and seasonal care.", 2),
         Button("Advanced", pick_advanced),
         LineBreak(),
-        "Expert: I want challenging or specialized plants.",
+        Header("Expert: I want challenging or specialized plants.", 2),
         Button("Expert", pick_expert),
     ])
 
@@ -208,17 +273,17 @@ def pick_expert(state: State) -> Page:
 def set_space(state: State, space: str) -> Page:
     if not space.isdigit():
         return Page(state, [
-            "Please enter a whole number, like 50.",
+            Paragraph("Please enter a whole number, like 50."),
             LineBreak(),
-            "Enter the area in square feet.",
+            Header("Enter the area in square feet.", 2),
             TextBox("space", ""),
             Button("Next", set_space),
         ])
     if int(space) <= 0:
         return Page(state, [
-            "Your space needs to be greater than 0.",
+            Paragraph("Your space needs to be greater than 0."),
             LineBreak(),
-            "Enter the area in square feet.",
+            Header("Enter the area in square feet.", 2),
             TextBox("space", ""),
             Button("Next", set_space),
         ])
@@ -235,9 +300,9 @@ def set_space(state: State, space: str) -> Page:
 @route
 def space_page(state: State) -> Page:
     return Page(state, [
-        "How much garden space do you have?",
+        Header("How much garden space do you have?", 1),
         LineBreak(),
-        "Enter the area in square feet (for example, 50). A visual is below to help you estimate how much space you have.",
+        Header("Enter the area in square feet (for example, 50). A visual is below to help you estimate how much space you have.", 2),
         LineBreak(),
         Image("sq_ft_visual.png", width=450),
         LineBreak(),
@@ -247,25 +312,30 @@ def space_page(state: State) -> Page:
 
 @route
 def results_page(state: State) -> Page:
-    content = ["Plants for you -- Name | Sun | Mature Size | Bloom Months:", LineBreak(), LineBreak()]
+    content = [Header("Plants for you -- Name | Sun | Mature Size | Bloom Months:", 1), LineBreak(), LineBreak()]
     if len(state.recommended_plants) == 0:
-        content.append("No matches. Try a larger space or a different region.")
+        content.append(Parapgraph("No matches. Try a larger space or a different region."))
     else:
         for plant in state.recommended_plants:
-            content.append(plant.name + " | " + plant.sun + " | " + str(plant.mature_size_sqft) + " sq ft" + " | ")
+            #content.append(plant.name + " | " + plant.sun + " | " + str(plant.mature_size_sqft) + " sq ft" + " | ")
             if len(plant.bloom_months) == 2:
-                content.append("Blooms: months " + str(plant.bloom_months[0]) + " to " + str(plant.bloom_months[1]))
+                bloom = "Blooms: " + MONTH_NAMES[plant.bloom_months[0] - 1] + " to " + MONTH_NAMES[plant.bloom_months[1] - 1]
             else:
-                content.append("Foliage only")
-            content.append(LineBreak())
-        # Advanced technique: a list comprehension builds a list of plant names for the dropdown
-        content.append("Pick a plant to save:")
+                bloom = "Foliage only"
+            content.append(Div(
+                change_text_size(bold(plant.name), "20px"), LineBreak(),
+                "Sun: " + plant.sun, LineBreak(),
+                "Mature size: " + str(plant.mature_size_sqft) + " sq ft", LineBreak(),
+                bloom,
+                classes="plant-card"))
+        #a list comprehension builds a list of plant names for the dropdown
+        content.append(Header("Pick a plant to save:", 2))
         content.append(SelectBox("plant_name",
                                  [p.name for p in state.recommended_plants],
                                  state.recommended_plants[0].name))
         content.append(Button("Save plant", save_plant))
         content.append(LineBreak())
-        content.append("Saved so far: " + str(len(state.saved_plants)))
+        content.append(Header("Saved so far: " + str(len(state.saved_plants)), 2))
         content.append(Button("View my garden plan", plan_page))
     content.append(LineBreak())
     content.append(Button("Start over", start_over))
@@ -285,39 +355,39 @@ def save_plant(state: State, plant_name: str) -> Page:
 
 @route
 def plan_page(state: State) -> Page:
-    content = ["My Garden Plan:", LineBreak(), "We check March through November, when most pollinators are active.", LineBreak(), LineBreak()]
+    content = [Header("My Garden Plan:", 1), LineBreak(), Header("We check March through November, when most pollinators are active.", 2), LineBreak(), LineBreak()]
     if len(state.saved_plants) == 0:
-        content.append("You haven't saved any plants yet.")
+        content.append(Header("You haven't saved any plants yet.", 2))
     else:
         months_covered = []
         total_space = 0
         for plant in state.saved_plants:
             total_space += plant.mature_size_sqft
             if len(plant.bloom_months) == 2:
-                content.append(plant.name + " blooms "
+                content.append(Header(plant.name + " blooms "
                                + MONTH_NAMES[plant.bloom_months[0] - 1] + " to "
-                               + MONTH_NAMES[plant.bloom_months[1] - 1])
+                               + MONTH_NAMES[plant.bloom_months[1] - 1], 2))
                 for month in range(plant.bloom_months[0], plant.bloom_months[1] + 1):
                     if month not in months_covered:
                         months_covered.append(month)
             else:
-                content.append(plant.name + " (foliage only)")
+                content.append(Header(plant.name + " (foliage only)", 2))
             content.append(LineBreak())
 
-        content.append("Space used: " + str(total_space) + " of " + str(state.space_sqft) + " sq ft")
+        content.append(Header("Space used: " + str(total_space) + " of " + str(state.space_sqft) + " sq ft", 2))
         if total_space > state.space_sqft:
-            content.append("Your plan is bigger than your garden. Consider removing a plant.")
+            content.append(Header("Your plan is bigger than your garden. Consider removing a plant.", 2))
         content.append(LineBreak())
         missing = []
         for month in range(3, 12):
             if month not in months_covered:
                 missing.append(MONTH_NAMES[month - 1])
         if len(missing) == 0:
-            content.append("Something in your garden blooms every month from March to November.")
+            content.append(Header("Something in your garden blooms every month from March to November.", 2))
         else:
-            content.append("No blooms in: " + ", ".join(missing))
+            content.append(Header("No blooms in: " + ", ".join(missing), 2))
         content.append(LineBreak())
-        content.append("Pick a plant to remove:")
+        content.append(Header("Pick a plant to remove:", 2))
         content.append(SelectBox("plant_name",
                                  [p.name for p in state.saved_plants],
                                  state.saved_plants[0].name))
@@ -347,4 +417,4 @@ set_site_information(
 hide_debug_information()
 set_website_framed(False)
 
-start_server(State("", "beginner", 0, [], []))
+start_server(State("", "beginner", 0, [], []), framed=False)
